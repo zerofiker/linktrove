@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "LINKTROVE — Smart Link Generator",
+  "short_name": "LINKTROVE",
+  "description": "Create smart social links, share QR codes and track clicks.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#101322",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/linktrove-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
