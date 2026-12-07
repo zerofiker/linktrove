@@ -156,7 +156,7 @@ export default {
       return withCors(await handleApi(request, env, url));
     }
 
-    const goMatch = url.pathname.match(/^\\/go\\/([a-z0-9-]{3,30})$/);
+    const goMatch = url.pathname.match(/^\/go\/([a-z0-9-]{3,30})$/);
     if (request.method === "GET" && goMatch) {
       const slug = goMatch[1];
       const link = await env.DB.prepare("SELECT id, destination_url FROM links WHERE slug = ? AND is_active = 1").bind(slug).first();
@@ -170,7 +170,7 @@ export default {
       return Response.redirect(link.destination_url, 302);
     }
 
-    if (request.method === "GET" && /^\\/[a-z0-9-]{3,30}$/.test(url.pathname)) {
+    if (request.method === "GET" && /^\/[a-z0-9-]{3,30}$/.test(url.pathname)) {
       const slug = url.pathname.slice(1);
       const link = await env.DB.prepare("SELECT destination_url, platform, title FROM links WHERE slug = ? AND is_active = 1").bind(slug).first();
       if (!link) return new Response("Smart link not found.", { status: 404 });
