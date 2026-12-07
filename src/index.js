@@ -147,7 +147,9 @@ function previewPage(link, slug, origin) {
   try { decodedLabel = pathLabel ? decodeURIComponent(pathLabel) : decodedLabel; } catch {}
   const title = escapeHtml(link.title || decodedLabel);
   const destination = escapeHtml(link.destination_url);
-  const appUrl = escapeHtml(appIntentUrl(link.destination_url, link.platform));
+  // Use the platform's normal HTTPS URL. Android verified App Links can
+  // hand this URL to the installed app when the visitor taps the button.
+  const appUrl = destination;
   const page = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020">' +
     '<meta name="robots" content="noindex,nofollow"><title>' + title + ' · LINKTROVE</title>' +
@@ -166,7 +168,7 @@ function previewPage(link, slug, origin) {
     '<div id="status" class="note">Trying to open the installed app…</div><div class="footer">Powered by <b>LINKTROVE</b></div></main>' +
     '<script>(function(){var link=document.getElementById("openApp");var status=document.getElementById("status");' +
     'function showButton(){link.hidden=false;status.textContent="If the app did not open, tap the button above."}' +
-    'if(/Android/i.test(navigator.userAgent)){window.location.href=link.href;window.setTimeout(showButton,500)}else{showButton()}' +
+    'showButton()' +
     '})();</script></body></html>';
   return new Response(page,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 }
