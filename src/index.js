@@ -126,7 +126,8 @@ function platformInfo(platform) {
 }
 function previewPage(link, slug, origin) {
   const [name, button, description, color, mark] = platformInfo(link.platform);
-  const title = escapeHtml(link.title || name + " destination");
+  const pathLabel = new URL(link.destination_url).pathname.split("/").filter(Boolean).pop();
+  const title = escapeHtml(link.title || (pathLabel ? decodeURIComponent(pathLabel) : name + " destination"));
   const destination = escapeHtml(link.destination_url);
   const goUrl = escapeHtml(origin + "/go/" + encodeURIComponent(slug));
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
