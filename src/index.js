@@ -175,6 +175,8 @@ function previewPage(link, slug, origin) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Normalize trailing slashes so /slug and /slug/ resolve identically.
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
     if (url.pathname.startsWith("/api/") || request.method === "OPTIONS") {
       return withCors(await handleApi(request, env, url));
     }
