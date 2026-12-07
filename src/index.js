@@ -138,7 +138,7 @@ function appIntentUrl(destination, platform) {
   if (!pkg) return destination;
   const target = new URL(destination);
   return "intent://" + target.host + target.pathname + target.search +
-    "#Intent;scheme=https;package=" + pkg + ";end";
+    "#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=" + pkg + ";end";
 }
 function previewPage(link, slug, origin) {
   const [name, button, description, color, mark] = platformInfo(link.platform);
