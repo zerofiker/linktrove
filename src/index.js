@@ -124,32 +124,52 @@ function platformInfo(platform) {
   };
   return data[platform] || data.other;
 }
+function appIntentUrl(destination, platform) {
+  const packages = {
+    youtube: "com.google.android.youtube",
+    facebook: "com.facebook.katana",
+    instagram: "com.instagram.android",
+    whatsapp: "com.whatsapp",
+    telegram: "org.telegram.messenger",
+    tiktok: "com.zhiliaoapp.musically",
+    x: "com.twitter.android"
+  };
+  const pkg = packages[platform];
+  if (!pkg) return destination;
+  const target = new URL(destination);
+  return "intent://" + target.host + target.pathname + target.search +
+    "#Intent;scheme=https;package=" + pkg + ";end";
+}
 function previewPage(link, slug, origin) {
   const [name, button, description, color, mark] = platformInfo(link.platform);
   const pathLabel = new URL(link.destination_url).pathname.split("/").filter(Boolean).pop();
-  const title = escapeHtml(link.title || (pathLabel ? decodeURIComponent(pathLabel) : name + " destination"));
+  let decodedLabel = name + " destination";
+  try { decodedLabel = pathLabel ? decodeURIComponent(pathLabel) : decodedLabel; } catch {}
+  const title = escapeHtml(link.title || decodedLabel);
   const destination = escapeHtml(link.destination_url);
-  const goUrl = escapeHtml(origin + "/go/" + encodeURIComponent(slug));
-  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020">
-<meta name="robots" content="noindex,nofollow"><title>${title} · LINKTROVE</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#29234f 0,transparent 48%),#0b1020;color:#f6f7ff;font:16px/1.5 system-ui,Arial,sans-serif}
-.card{width:min(100%,440px);padding:28px 24px 24px;border:1px solid #293653;border-radius:24px;background:linear-gradient(150deg,#19233c,#11182a);box-shadow:0 24px 70px #0007;text-align:center}
-.brand{font-size:13px;font-weight:900;letter-spacing:2px;color:#a9b5d0}.brand span{color:#42dbc7}
-.mark{width:76px;height:76px;margin:25px auto 17px;border-radius:23px;display:grid;place-items:center;background:${color};color:white;font-size:39px;font-weight:900;box-shadow:0 10px 28px #0005}
-h1{font-size:25px;line-height:1.2;margin:8px 0 9px;overflow-wrap:anywhere}.platform{font-size:13px;color:#aebbd5;margin-bottom:17px}
-p{color:#b5c0d8;font-size:14px;margin:0 0 18px}.destination{padding:12px;border:1px solid #2a3858;border-radius:12px;background:#0b1325;color:#9eacd0;font-size:12px;overflow-wrap:anywhere;margin-bottom:20px}
-.cta{display:block;text-decoration:none;background:linear-gradient(100deg,#7867f4,#419be7);color:white;font-weight:850;padding:15px 18px;border-radius:13px}
-.note{font-size:11px;color:#8391af;margin:17px 0 0}.footer{font-size:11px;color:#8391af;margin-top:24px}.footer b{color:#aebbd5}
-</style></head><body><main class="card"><div class="brand">LINK<span>TROVE</span> · SMART LINK</div>
-<div class="mark" aria-hidden="true">${mark}</div><div class="platform">You are about to open <b>${name}</b></div>
-<h1>${title}</h1><p>${description}</p><div class="destination">${destination}</div>
-<a class="cta" href="${goUrl}">${button} →</a><div class="note">Tap the button above to continue to the official destination.</div>
-<div class="footer">Powered by <b>LINKTROVE</b></div></main></body></html>`;
+  const appUrl = escapeHtml(appIntentUrl(link.destination_url, link.platform));
+  const page = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020">' +
+    '<meta name="robots" content="noindex,nofollow"><title>' + title + ' · LINKTROVE</title>' +
+    '<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#29234f 0,transparent 48%),#0b1020;color:#f6f7ff;font:16px/1.5 system-ui,Arial,sans-serif}' +
+    '.card{width:min(100%,440px);padding:28px 24px 24px;border:1px solid #293653;border-radius:24px;background:linear-gradient(150deg,#19233c,#11182a);box-shadow:0 24px 70px #0007;text-align:center}' +
+    '.brand{font-size:13px;font-weight:900;letter-spacing:2px;color:#a9b5d0}.brand span{color:#42dbc7}' +
+    '.mark{width:76px;height:76px;margin:25px auto 17px;border-radius:23px;display:grid;place-items:center;background:' + color + ';color:white;font-size:39px;font-weight:900;box-shadow:0 10px 28px #0005}' +
+    'h1{font-size:25px;line-height:1.2;margin:8px 0 9px;overflow-wrap:anywhere}.platform{font-size:13px;color:#aebbd5;margin-bottom:17px}' +
+    'p{color:#b5c0d8;font-size:14px;margin:0 0 18px}.destination{padding:12px;border:1px solid #2a3858;border-radius:12px;background:#0b1325;color:#9eacd0;font-size:12px;overflow-wrap:anywhere;margin-bottom:20px}' +
+    '.cta{display:block;text-decoration:none;background:linear-gradient(100deg,#7867f4,#419be7);color:white;font-weight:850;padding:15px 18px;border-radius:13px;border:0;width:100%;font-size:15px;cursor:pointer}' +
+    '.note{font-size:11px;color:#8391af;margin:17px 0 0}.footer{font-size:11px;color:#8391af;margin-top:24px}</style></head><body>' +
+    '<main class="card"><div class="brand">LINK<span>TROVE</span> · SMART LINK</div>' +
+    '<div class="mark" aria-hidden="true">' + mark + '</div><div class="platform">Opening <b>' + name + '</b> app…</div>' +
+    '<h1>' + title + '</h1><p>' + description + '</p><div class="destination">' + destination + '</div>' +
+    '<a id="openApp" class="cta" href="' + appUrl + '" hidden>OPEN IN ' + name.toUpperCase() + ' APP →</a>' +
+    '<div id="status" class="note">Trying to open the installed app…</div><div class="footer">Powered by <b>LINKTROVE</b></div></main>' +
+    '<script>(function(){var link=document.getElementById("openApp");var status=document.getElementById("status");' +
+    'function showButton(){link.hidden=false;status.textContent="If the app did not open, tap the button above."}' +
+    'if(/Android/i.test(navigator.userAgent)){window.location.href=link.href;window.setTimeout(showButton,500)}else{showButton()}' +
+    '})();</script></body></html>';
   return new Response(page,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 }
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
