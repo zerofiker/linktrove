@@ -1,0 +1,1 @@
+User-agent: *\nAllow: /\nDisallow: /api/\n# Add your live sitemap URL here after connecting your domain.\n
