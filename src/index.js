@@ -193,8 +193,14 @@ export default {
 
     if (request.method === "GET" && /^\/[a-z0-9-]{3,30}$/.test(url.pathname)) {
       const slug = url.pathname.slice(1);
-      const link = await env.DB.prepare("SELECT destination_url, platform, title FROM links WHERE slug = ? AND is_active = 1").bind(slug).first();
+      const link = await env.DB.prepare("SELECT id, destination_url, platform, title FROM links WHERE slug = ? AND is_active = 1").bind(slug).first();
       if (!link) return new Response("Smart link not found.", { status: 404 });
+      const ua = request.headers.get("user-agent") || "";
+      const country = request.cf?.country || "Unknown";
+      const device = deviceFromUA(ua);
+      const referrer = (request.headers.get("referer") || "").slice(0, 300);
+      await env.DB.prepare("INSERT INTO clicks (link_id, country, device, referrer) VALUES (?, ?, ?, ?)")
+        .bind(link.id, country, device, referrer).run();
       return previewPage(link, slug, url.origin);
     }
 
